@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEKI MURALI KRISHNA | Cyber Analyst Portfolio</title>
+    <!-- Load Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Three.js for 3D Graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        /* Custom styles using simple theme colors */
+        :root {
+            --primary-color: #00bfff; /* Deep Sky Blue */
+            --accent-color: #00ffff; /* Pure Aqua/Cyan */
+            --bg-color: #080808; /* Very Dark Grey/Black */
+            /* Low opacity background for content boxes */
+            --translucent-bg: rgba(0, 0, 0, 0.15); 
+        }
+        body {
+            font-family: 'Courier New', monospace; 
+            background-color: var(--bg-color);
+            min-height: 100vh;
+        }
+        /* Full screen fixed container for the 3D scene */
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2; 
+        }
+        /* Text glow effects for the cyber aesthetic */
+        .text-cyber-blue {
+            color: var(--primary-color);
+            text-shadow: 0 0 8px rgba(0, 191, 255, 0.8), 0 0 15px rgba(0, 191, 255, 0.4);
+        }
+        .text-cyber-aqua {
+            color: var(--accent-color);
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.8), 0 0 15px rgba(0, 255, 255, 0.4);
+        }
+        /* Navigation link hover effect */
+        .nav-link {
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+        .nav-link:hover {
+            color: var(--accent-color);
+            text-shadow: 0 0 8px var(--accent-color);
+        }
+        .active-link {
+            border-bottom: 2px solid var(--accent-color);
+            color: var(--accent-color);
+            text-shadow: 0 0 10px var(--accent-color);
+        }
+        /* Content box styling */
+        .content-bg {
+            background-color: var(--translucent-bg);
+            backdrop-filter: blur(3px); 
+        }
+        .data-point {
+            border-left: 3px solid var(--accent-color);
+        }
+        /* Ensure text is readable over the moving background */
+        .portfolio-section p, .portfolio-section li {
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        /* Section transition style */
+        .portfolio-section {
+            transition: opacity 0.4s ease-in-out;
+        }
+
+        /* Sticky header to stay at the top */
+        #main-header {
+            position: sticky;
+            top: 0;
+            z-index: 20; 
+        }
+        
+        /* Content layer above the 3D background */
+        #content-overlay {
+            z-index: 1; 
+            position: relative;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cyber-blue': 'var(--primary-color)',
+                        'cyber-aqua': 'var(--accent-color)',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-white">
+
+    <!-- 1. 3D Background Canvas (Fixed) -->
+    <div id="webgl-container"></div>
+
+    <!-- 2. Portfolio Content Overlay (Scrollable) -->
+    <div id="content-overlay" class="min-h-screen flex flex-col z-10 relative">
+
+        <!-- Sticky Header and Navigation -->
+        <header id="main-header" class="w-full mx-auto py-4 content-bg shadow-lg shadow-black/50 border-b border-cyber-blue/50">
+            <nav class="flex flex-col md:flex-row justify-between items-center px-6 max-w-7xl mx-auto">
+                <h1 class="text-3xl font-bold mb-4 md:mb-0 text-cyber-blue">
+                    T. MURALI KRISHNA <span class="text-xs text-cyber-aqua">// CYBER & NETWORK ANALYST</span>
+                </h1>
+                <div class="flex space-x-2 sm:space-x-4 text-sm md:text-lg overflow-x-auto pb-1">
+                    <a href="#home" class="nav-link active-link" data-section="home">HOME</a>
+                    <a href="#education" class="nav-link" data-section="education">EDUCATION</a>
+                    <a href="#skills" class="nav-link" data-section="skills">SKILLS</a>
+                    <a href="#experience" class="nav-link" data-section="experience">EXPERIENCE</a>
+                    <a href="#certificates" class="nav-link" data-section="certificates">CERTIFICATES</a>
+                    <a href="#projects" class="nav-link" data-section="projects">PROJECTS & ACHIEVEMENTS</a> 
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content Area - Expands fully to edges -->
+        <main class="flex-grow w-full pt-0">
+            
+            <!-- Loading Screen Overlay (Binary Text) -->
+            <div id="loading-screen" class="fixed inset-0 flex flex-col justify-center items-center opacity-0 hidden z-50 transition-opacity duration-300 pointer-events-none" style="background-color: rgba(0, 0, 0, 0.9);">
+                <p id="binary-code" class="text-3xl sm:text-5xl text-cyber-aqua font-mono tracking-widest text-center px-4 mb-4" style="line-height: 1.5;"></p>
+                <p class="text-xl text-cyber-blue mt-4 font-bold">> ACCESSING DATA STREAMS...</p>
+            </div>
+            
+            <!-- HOME Section -->
+            <div id="section-home" class="portfolio-section p-6 md:p-10 transition-opacity duration-500 content-bg min-h-[50vh] mt-8 shadow-2xl">
+                <!-- Content is centered for readability using max-w-7xl mx-auto -->
+                <div class="max-w-7xl mx-auto">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Left Column: Name & Details -->
+                        <div class="lg:col-span-2">
+                            <h2 class="text-6xl md:text-8xl font-extrabold mb-4 text-cyber-aqua uppercase tracking-tighter">TEKI MURALI KRISHNA</h2>
+                            <h3 class="text-4xl md:text-5xl font-light mb-8 text-cyber-blue">CYBERSECURITY | NETWORKING | GAME DESIGNING | TCS HACKQUEST QUALIFIER 2025</h3>
+
+                            <p class="text-xl leading-relaxed text-gray-200">
+                                Highly-driven **Computer Science IoT & Cybersecurity** student with deep knowledge in **Blockchain technology**, Ubuntu, Kali, Embedded systems, and Python. Seeking a position in a reputed organization where I can contribute my passion and skills to help drive innovations as a global technology leader.
+                            </p>
+                        </div>
+
+                        <!-- Right Column: Contact Info -->
+                        <div class="lg:col-span-1 border-l-2 border-cyber-blue p-4 space-y-4">
+                            <h4 class="text-xl font-bold text-cyber-blue mb-4">CONTACT & LOCATION</h4>
+                            <div class="data-point pl-4">
+                                <p class="text-sm text-gray-400">EMAIL</p>
+                                <p class="text-lg break-all">tekimuralikrishna24@gmail.com</p>
+                            </div>
+                            <div class="data-point pl-4">
+                                <p class="text-sm text-gray-400">PHONE</p>
+                                <p class="text-lg">+91 7401386668</p>
+                            </div>
+                            <div class="data-point pl-4">
+                                <p class="text-sm text-gray-400">LOCATION</p>
+                                <p class="text-lg">Vijayawada, Andhra Pradesh</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EDUCATION Section -->
+            <div id="section-education" class="portfolio-section p-6 md:p-10 hidden transition-opacity duration-500 content-bg mt-8 shadow-2xl">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-bold text-cyber-aqua mb-8 border-b border-cyber-blue pb-2">ACADEMIC HISTORY // PATH TO CYBER</h2>
+                    <div class="space-y-8">
+                        
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">B.Tech - Computer Science (IoT & Cybersecurity)</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">Potti Sriramulu College of Engineering & Technology (2021-2025)</p>
+                            <p class="text-gray-200">
+                                Completed B.Tech with strong academic performance and hands-on project experience. Focused studies on **IoT, Cybersecurity, and Blockchain Technology**, preparing for a global technology leadership role.
+                            </p>
+                        </div>
+
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">12th Standard (Intermediate MPC)</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">Sri Sarada College (2019-2021)</p>
+                            <p class="text-gray-200">
+                                Achieved strong academic performance in Mathematics, Physics, and Chemistry. Appeared for competitive exams including JEE Mains and EAMCET, gaining valuable problem-solving and exam experience.
+                            </p>
+                        </div>
+
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">10th Standard</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">ST Johns EM High School (2018-2019)</p>
+                            <p class="text-gray-200">
+                                Completed 10th with a strong academic record, focusing on Mathematics and Science. Developed a solid foundation in analytical thinking and problem-solving.
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SKILLS Section -->
+            <div id="section-skills" class="portfolio-section p-6 md:p-10 hidden transition-opacity duration-500 content-bg mt-8 shadow-2xl">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-bold text-cyber-aqua mb-8 border-b border-cyber-blue pb-2">SKILL MATRIX // CORE COMPETENCIES</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                        <div class="content-bg p-4 rounded-lg">
+                            <h3 class="text-2xl font-semibold text-cyber-blue mb-4">CYBER & OS</h3>
+                            <ul class="space-y-2 list-disc list-inside ml-2 text-gray-200">
+                                <li>**Ubuntu** & **Kali Linux**</li>
+                                <li>Blockchain Technology</li>
+                                <li>Cybersecurity Essentials</li>
+                                <li>Threats to Websites & Cryptography</li>
+                                <li>Protection for Browser Attacks</li>
+                            </ul>
+                        </div>
+                        <div class="content-bg p-4 rounded-lg">
+                            <h3 class="text-2xl font-semibold text-cyber-blue mb-4">PROGRAMMING & DEV</h3>
+                            <ul class="space-y-2 list-disc list-inside ml-2 text-gray-200">
+                                <li>**Python** Coding (Strong)</li>
+                                <li>Java Programming</li>
+                                <li>SQL</li>
+                                <li>Embedded Systems</li>
+                                <li>Game Designing (APSSDC)</li>
+                            </ul>
+                        </div>
+                        <div class="content-bg p-4 rounded-lg">
+                            <h3 class="text-2xl font-semibold text-cyber-blue mb-4">PROFESSIONAL & SOFT</h3>
+                            <ul class="space-y-2 list-disc list-inside ml-2 text-gray-200">
+                                <li>Leadership</li>
+                                <li>Communication</li>
+                                <li>Teamwork & Collaboration</li>
+                                <li>Problem Solving</li>
+                                <li>Digital Marketing</li>
+                                <li>MS Office</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPERIENCE Section -->
+            <div id="section-experience" class="portfolio-section p-6 md:p-10 hidden transition-opacity duration-500 content-bg mt-8 shadow-2xl">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-bold text-cyber-aqua mb-8 border-b border-cyber-blue pb-2">EXPERIENCE // INTERNSHIPS</h2>
+                    <div class="space-y-8">
+                        <!-- Internship 1 -->
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">Cyber Security Intern</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">Supraja Technologies</p>
+                            <p class="text-gray-200">Completed an internship working on real-time projects in Cybersecurity, gaining crucial hands-on industry experience.</p>
+                        </div>
+                        <!-- Internship 2 -->
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">Cyber Security Intern</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">ExcelR Company</p>
+                            <p class="text-gray-200">Gained practical industry exposure focused on Cybersecurity applications and practical defense techniques.</p>
+                        </div>
+                        <!-- Internship 3 -->
+                        <div class="data-point pl-6 p-4 content-bg rounded">
+                            <h3 class="text-2xl font-semibold text-cyber-blue">Cyber Security Intern</h3>
+                            <p class="text-xl text-cyber-aqua mb-2">Blackbucks</p>
+                            <p class="text-gray-200">Collaborated on various Cybersecurity projects, improving project execution and analytical skills in a professional setting.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CERTIFICATES Section -->
+            <div id="section-certificates" class="portfolio-section p-6 md:p-10 hidden transition-opacity duration-500 content-bg mt-8 shadow-2xl">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-bold text-cyber-aqua mb-8 border-b border-cyber-blue pb-2">CERTIFICATES // VALIDATIONS</h2>
+                    <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 list-none">
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Cybersecurity Essentials</p>
+                                <p class="text-sm text-gray-400">CISCO</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Cyber Security</p>
+                                <p class="text-sm text-gray-400">Vodafone</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Threats to Websites & Cryptography</p>
+                                <p class="text-sm text-gray-400">Vodafone Foundation</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Protection for Browser Attacks</p>
+                                <p class="text-sm text-gray-400">Vodafone Foundation</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Python and Java Programming</p>
+                                <p class="text-sm text-gray-400">HackerRank</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">SQL</p>
+                                <p class="text-sm text-gray-400">Sololearn / HackerRank</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Python</p>
+                                <p class="text-sm text-gray-400">Sololearn</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start content-bg p-3 rounded-lg">
+                            <span class="text-cyber-blue mr-3 text-2xl leading-none">&raquo;</span>
+                            <div class="flex-1">
+                                <p class="font-semibold text-lg text-white">Game Designing</p>
+                                <p class="text-sm text-gray-400">APSSDC</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- PROJECTS & ACHIEVEMENTS Section -->
+            <div id="section-projects" class="portfolio-section p-6 md:p-10 hidden transition-opacity duration-500 content-bg mt-8 shadow-2xl">
+                <div class="max-w-7xl mx-auto">
+                    <h2 class="text-4xl font-bold text-cyber-aqua mb-8 border-b border-cyber-blue pb-2">PROJECTS & ACHIEVEMENTS // INNOVATION LOG</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <!-- Column 1: IoT & Application Projects -->
+                        <div class="space-y-6">
+                            <h3 class="text-2xl font-semibold text-cyber-blue mb-4 border-b border-gray-700 pb-2">SYSTEM DESIGN & DEVELOPMENT</h3>
+
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">1. Smart Home Automation (IoT & Cloud)</p>
+                                <p class="text-gray-300 text-sm mt-1">Developed an IoT system for remote monitoring and control of home appliances, leveraging **Cloud infrastructure** for secure data access and user authentication.</p>
+                            </div>
+                            
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">2. Smart Pet Feeder (Embedded System)</p>
+                                <p class="text-gray-300 text-sm mt-1">Designed and implemented an automated pet feeding system using **embedded programming**. Features scheduled feeding times and precise portion control.</p>
+                            </div>
+
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">3. Application Controller (Voice Command)</p>
+                                <p class="text-gray-300 text-sm mt-1">Created a voice-controlled application using **MIT App Inventor** to manage software interfaces, showcasing effective command parsing and responsive design principles.</p>
+                            </div>
+                            
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">4. Automated Cooking Application (Cloud)</p>
+                                <p class="text-gray-300 text-sm mt-1">Engineered a cloud-based application to automate complex cooking routines, utilizing data processing and scheduling to manage appliance interaction and timing.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Column 2: Creative & Competitive Achievements -->
+                        <div class="space-y-6">
+                            <h3 class="text-2xl font-semibold text-cyber-blue mb-4 border-b border-gray-700 pb-2">CREATIVE & COMPETITIVE LOG</h3>
+
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">5. Game Design (Unity 3D)</p>
+                                <p class="text-gray-300 text-sm mt-1">Utilized **Unity 3D** and C# scripting to design and develop a functional 3D game prototype, showcasing skills in graphic integration, logic implementation, and user experience.</p>
+                            </div>
+
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">6. Website Design (BrainoVision Company)</p>
+                                <p class="text-gray-300 text-sm mt-1">Successfully designed and deployed a responsive corporate website for **BrainoVision Company**, focusing on modern UI/UX principles and cross-browser compatibility.</p>
+                            </div>
+                            
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">7. Cracked TCS HackQuest</p>
+                                <p class="text-gray-300 text-sm mt-1">Successfully **cracked the TCS HackQuest** challenge, validating advanced problem-solving, algorithmic thinking, and competitive programming capabilities.</p>
+                            </div>
+
+                            <div class="data-point pl-6 p-4 content-bg rounded">
+                                <p class="text-lg font-bold text-white">8. APTS CS HACKTHON TOP SCORER</p>
+                                <p class="text-gray-300 text-sm mt-1">Successfully attended the exam and scored top marks in CTF exam</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="w-full mx-auto mt-12 p-4 content-bg border-t border-cyber-blue/50">
+            <div class="max-w-7xl mx-auto text-center text-sm text-gray-400">
+                <p>&copy; 2025 TEKI MURALI KRISHNA. Access Secured. All Data Streams Monitored.</p>
+                <p class="mt-1 text-cyber-blue">T Murali Krishna Portfolio | Dont trust anyone incl ME</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript for 3D Background and Navigation -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 3D Networking Signal Background (Three.js) ---
+            const container = document.getElementById('webgl-container');
+            let scene, camera, renderer, nodes, connections, signals = [];
+            const nodeCount = 250; // Number of network nodes (particles)
+            const signalCount = 50; // Number of moving data signals
+            const maxConnectDist = 150; // Max distance for drawing a line
+            const loopSpeed = 0.0005; // Base rotation speed
+            let clock = new THREE.Clock();
+            let mouseX = 0, mouseY = 0;
+            let isLoading = false; // State to pause animation during loading screen
+            let binaryInterval; // Timer for the binary text animation
+
+            function setupScene() {
+                // Set up the basic Three.js components
+                scene = new THREE.Scene();
+                camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 1, 1000);
+                camera.position.z = 500;
+
+                renderer = new THREE.WebGLRenderer({ antialias: true });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(window.devicePixelRatio);
+                container.appendChild(renderer.domElement);
+
+                // Create Network Nodes (Particles)
+                const nodeGeometry = new THREE.BufferGeometry();
+                const nodePositions = [];
+                const nodeMaterial = new THREE.PointsMaterial({
+                    color: 0x00bfff, 
+                    size: 3,
+                    sizeAttenuation: true,
+                    opacity: 1.0, 
+                    transparent: true,
+                    blending: THREE.AdditiveBlending
+                });
+
+                for (let i = 0; i < nodeCount; i++) {
+                    // Place nodes randomly in 3D space
+                    const x = Math.random() * 2000 - 1000;
+                    const y = Math.random() * 2000 - 1000;
+                    const z = Math.random() * 2000 - 1000;
+                    nodePositions.push(x, y, z);
+                }
+                nodeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(nodePositions, 3));
+                nodes = new THREE.Points(nodeGeometry, nodeMaterial);
+                scene.add(nodes);
+
+                // Group for the connection lines
+                connections = new THREE.Group();
+                scene.add(connections);
+
+                // Create Data Signals (Moving Tetrahedrons)
+                const signalGeometry = new THREE.TetrahedronGeometry(15); 
+                const signalMaterial = new THREE.MeshBasicMaterial({
+                    color: 0x00ffff, 
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.8, 
+                    blending: THREE.AdditiveBlending
+                });
+
+                for (let i = 0; i < signalCount; i++) {
+                    const signal = new THREE.Mesh(signalGeometry, signalMaterial.clone()); 
+                    // Place signals randomly far away to start
+                    signal.position.set(
+                        Math.random() * 4000 - 2000,
+                        Math.random() * 4000 - 2000,
+                        Math.random() * 4000 - 2000
+                    );
+                    scene.add(signal);
+                    signals.push(signal);
+                }
+
+                window.addEventListener('resize', onWindowResize, false);
+                document.addEventListener('mousemove', onDocumentMouseMove, false);
+            }
+
+            // Handle screen size changes
+            function onWindowResize() {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+
+            // Simple camera movement with mouse
+            function onDocumentMouseMove(event) {
+                mouseX = (event.clientX / window.innerWidth) * 100 - 50;
+                mouseY = (event.clientY / window.innerHeight) * 100 - 50;
+            }
+
+            function loop() {
+                requestAnimationFrame(loop);
+
+                const time = clock.getElapsedTime();
+
+                // 1. Move Network Nodes
+                const nodePositions = nodes.geometry.attributes.position.array;
+                for (let i = 0; i < nodePositions.length; i += 3) {
+                    // Subtle vertical movement
+                    nodePositions[i + 2] += Math.sin(time * 0.5 + i * 0.1) * 0.5;
+                    // Loop Z-position
+                    if (nodePositions[i + 2] > 1000) nodePositions[i + 2] -= 2000;
+                }
+                nodes.geometry.attributes.position.needsUpdate = true;
+                // Rotate the entire node group
+                nodes.rotation.y += loopSpeed;
+                nodes.rotation.x += loopSpeed / 2;
+
+
+                // 2. Move Data Signals (Packets)
+                signals.forEach((signal, index) => {
+                    // Rotate signals
+                    signal.rotation.x += 0.01 + index * 0.0001;
+                    signal.rotation.y += 0.012 + index * 0.0001;
+                    // Move signal forward
+                    signal.position.z += 2; 
+                    
+                    // Reset signal to far back once it passes
+                    if (signal.position.z > 2000) {
+                        signal.position.z = -2000; 
+                    }
+                });
+
+
+                // 3. Move Camera based on mouse
+                camera.position.x += (mouseX - camera.position.x) * 0.005;
+                camera.position.y += (-mouseY - camera.position.y) * 0.005;
+                camera.lookAt(scene.position);
+
+
+                // 4. Draw Connections between close nodes
+                if (!isLoading) {
+                    // Clear previous lines
+                    while (connections.children.length) {
+                        connections.remove(connections.children[0]);
+                    }
+
+                    const lineMaterial = new THREE.LineBasicMaterial({
+                        color: 0x00ffff, 
+                        opacity: 0.4, 
+                        transparent: true,
+                        blending: THREE.AdditiveBlending
+                    });
+
+                    const positionsArray = nodes.geometry.attributes.position.array;
+
+                    for (let i = 0; i < nodeCount; i++) {
+                        const iX = positionsArray[i * 3];
+                        const iY = positionsArray[i * 3 + 1];
+                        const iZ = positionsArray[i * 3 + 2];
+
+                        for (let j = i + 1; j < nodeCount; j++) {
+                            const jX = positionsArray[j * 3];
+                            const jY = positionsArray[j * 3 + 1];
+                            const jZ = positionsArray[j * 3 + 2];
+
+                            // Calculate distance between two nodes
+                            const distance = Math.sqrt(
+                                Math.pow(iX - jX, 2) +
+                                Math.pow(iY - jY, 2) +
+                                Math.pow(iZ - jZ, 2)
+                            );
+
+                            if (distance < maxConnectDist) {
+                                // Draw a line if nodes are close
+                                const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+                                    new THREE.Vector3(iX, iY, iZ),
+                                    new THREE.Vector3(jX, jY, jZ)
+                                ]);
+                                const line = new THREE.Line(lineGeometry, lineMaterial);
+                                connections.add(line);
+                            }
+                        }
+                    }
+                } else {
+                    // Hide lines during the loading screen
+                    while (connections.children.length) {
+                        connections.remove(connections.children[0]);
+                    }
+                }
+                
+                renderer.render(scene, camera);
+            }
+
+
+            // --- Loading Screen Functions ---
+
+            // Makes a random string of 0s and 1s
+            function makeBinaryString(length = 32) {
+                let binStr = '';
+                for (let i = 0; i < length; i++) {
+                    if (i > 0 && i % 8 === 0) binStr += ' '; 
+                    binStr += Math.random() < 0.5 ? '0' : '1';
+                }
+                return binStr;
+            }
+
+            // Starts the rapid binary text change
+            function startLoadingAnimation(element) {
+                if (binaryInterval) clearInterval(binaryInterval);
+                binaryInterval = setInterval(() => {
+                    element.textContent = makeBinaryString(32);
+                }, 50); 
+            }
+
+            // Stops the binary text change
+            function stopLoadingAnimation() {
+                if (binaryInterval) {
+                    clearInterval(binaryInterval);
+                    binaryInterval = null;
+                }
+            }
+
+
+            // --- Navigation Logic ---
+            const navLinks = document.querySelectorAll('.nav-link');
+            const sections = document.querySelectorAll('.portfolio-section');
+            const loadingScreen = document.getElementById('loading-screen');
+            const binaryCodeElement = document.getElementById('binary-code');
+
+
+            function showSection(sectionId) {
+                
+                // 1. Start the loading effect and pause the 3D connections
+                isLoading = true;
+                
+                // Show loading screen
+                loadingScreen.classList.remove('hidden', 'opacity-0');
+                setTimeout(() => {
+                    loadingScreen.classList.add('opacity-100');
+                    startLoadingAnimation(binaryCodeElement);
+                }, 10);
+
+
+                // 2. Fade out all current sections
+                sections.forEach(section => {
+                    section.style.opacity = '0'; 
+                });
+                
+                // Fully hide sections after fade out is complete (400ms)
+                setTimeout(() => {
+                    sections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                }, 400); 
+
+                // 3. Delay before showing the next section
+                setTimeout(() => {
+                    // 4. Stop loading effect
+                    isLoading = false;
+
+                    // Hide loading screen
+                    stopLoadingAnimation();
+                    loadingScreen.classList.remove('opacity-100');
+                    loadingScreen.classList.add('opacity-0');
+                    setTimeout(() => loadingScreen.classList.add('hidden'), 300);
+
+                    // 5. Show the new section
+                    const targetSection = document.getElementById(`section-${sectionId}`);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                        // Fade in the new section
+                        setTimeout(() => {
+                            targetSection.style.opacity = '1';
+                        }, 10); 
+                    }
+                }, 400); // Wait for transitions to finish
+            }
+
+            // Updates the active link style
+            function setActiveLink(linkElement) {
+                navLinks.forEach(link => link.classList.remove('active-link'));
+                linkElement.classList.add('active-link');
+            }
+
+            // Add click listeners to navigation links
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = e.target.getAttribute('data-section');
+                    setActiveLink(e.target);
+                    showSection(sectionId); 
+                    
+                    // Scroll to top of the content area
+                    document.getElementById('content-overlay').scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // Run on page load
+            setupScene();
+            loop();
+            
+            // Initial fade-in for the HOME section
+            const initialSection = document.getElementById('section-home');
+            initialSection.style.opacity = '0'; 
+            initialSection.classList.remove('hidden');
+            setTimeout(() => {
+                initialSection.style.opacity = '1'; 
+            }, 10);
+
+        });
+    </script>
+</body>
+</html>
